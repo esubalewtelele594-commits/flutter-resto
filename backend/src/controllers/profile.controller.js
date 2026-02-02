@@ -14,12 +14,23 @@ const validate = require('validate.js');
 const bcrypt = require('bcryptjs');
 const User = require('../models/user.model')
 
+/**
+ * Retrieve the authenticated user's profile details.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function detail(req, res) {
     let user = await auth.authUser(req)
     res.status(200).send(user);
     return;
 }
 
+/**
+ * Update the authenticated user's profile information.
+ * Validates data and ensures email and phone number uniqueness.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function update(req, res) {
 
     let user = await auth.authUser(req)
@@ -51,15 +62,15 @@ async function update(req, res) {
         return;
     }
 
-    let checkEmail = await User.find({ $and: [ { _id: {$ne: user_id} }, { email: req.body.email }] }).limit(1)
-    let checkPhone = await User.find({ $and: [ { _id: {$ne: user_id} }, { phone: req.body.phone }] }).limit(1)
-    
-    if(checkEmail.length > 0){
+    let checkEmail = await User.find({ $and: [{ _id: { $ne: user_id } }, { email: req.body.email }] }).limit(1)
+    let checkPhone = await User.find({ $and: [{ _id: { $ne: user_id } }, { phone: req.body.phone }] }).limit(1)
+
+    if (checkEmail.length > 0) {
         res.status(400).json({ error: 'The email address has already been taken.!' });
         return;
     }
 
-    if(checkPhone.length > 0){
+    if (checkPhone.length > 0) {
         res.status(400).json({ error: 'The phone number has already been taken.!' });
         return;
     }
@@ -71,11 +82,17 @@ async function update(req, res) {
     session.phone = req.body.phone
     session.address = req.body.address
     await session.save()
-    
+
     res.status(200).send({ message: "Your profile has been changed" });
     return;
 }
 
+/**
+ * Update the authenticated user's password.
+ * Verifies the current password before applying the new one.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function password(req, res) {
 
     let user = await auth.authUser(req)
@@ -113,7 +130,7 @@ async function password(req, res) {
     }
 
     const validationResult = validate(req.body, rules);
-    
+
     if (validationResult) {
         res.status(400).json({ error: validationResult });
         return;
@@ -123,7 +140,7 @@ async function password(req, res) {
     let password = req.body.currentPassword
 
     if (!bcrypt.compareSync(password, session.password)) {
-        res.status(401).send({error: "Incorrect current password please try again !!"});
+        res.status(401).send({ error: "Incorrect current password please try again !!" });
         return;
     }
 

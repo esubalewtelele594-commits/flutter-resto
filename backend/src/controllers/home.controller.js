@@ -13,16 +13,22 @@ const Table = require('../models/table.model')
 const Order = require('../models/order.model')
 const Menu = require('../models/menu.model')
 
+/**
+ * Retrieve summary data for the dashboard.
+ * Calculates total sales, order counts by type, and fetches tables and top-rated products.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function summary(req, res) {
 
     let getTotal = await Order.aggregate([
-        { $match: { status: 1 } },  
-        { $group: { _id: null, totalSum: { $sum: "$total_paid" } } } 
+        { $match: { status: 1 } },
+        { $group: { _id: null, totalSum: { $sum: "$total_paid" } } }
     ]);
 
-    let total_orders = await Order.countDocuments({ status : 1 })
-    let total_dine_in = await Order.countDocuments({ status : 1, order_type: "Dine In" })
-    let total_take_away = await Order.countDocuments({ status : 1, order_type: "Take Away" })
+    let total_orders = await Order.countDocuments({ status: 1 })
+    let total_dine_in = await Order.countDocuments({ status: 1, order_type: "Dine In" })
+    let total_take_away = await Order.countDocuments({ status: 1, order_type: "Take Away" })
     let tables = await Table.find({})
     let products = await Menu.find().sort({ rating: -1 });
     let total_sales = getTotal[0]?.totalSum || 0
@@ -40,6 +46,11 @@ async function summary(req, res) {
     return;
 }
 
+/**
+ * Retrieve a list of all tables in the restaurant.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function table(req, res) {
     let payload = await Table.find({})
     res.status(200).send(payload);

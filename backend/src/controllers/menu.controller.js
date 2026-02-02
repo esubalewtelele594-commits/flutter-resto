@@ -11,14 +11,20 @@
 
 const Menu = require('../models/menu.model')
 
+/**
+ * Retrieve a paginated list of menu items.
+ * Supports searching by name, category, and description. Sorted by rating in descending order.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function list(req, res) {
 
     let page = req.query.page || 1;
     let limit = req.query.limit || 10;
-    let offset = ((page-1)*limit)
+    let offset = ((page - 1) * limit)
     let filter = {}
 
-    if(req.query.search){
+    if (req.query.search) {
         let keyword = req.query.search
         filter = {
             $and: [

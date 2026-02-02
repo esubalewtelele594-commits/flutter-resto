@@ -15,6 +15,11 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const { faker } = require('@faker-js/faker');
 
+/**
+ * Helper function to remove sensitive password data from user object.
+ * @param {Object} user - The user object from database.
+ * @returns {Object} User object without the password field.
+ */
 function omitPassword(user) {
     const {
         password,
@@ -23,6 +28,12 @@ function omitPassword(user) {
     let result = userWithoutPassword;
 }
 
+/**
+ * Handle user login request.
+ * Validates credentials, checks user existence, verifies password, and returns a JWT token.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function login(req, res) {
 
     const rules = {
@@ -52,13 +63,13 @@ async function login(req, res) {
     let password = req.body.password;
     let user = await User.findOne({ email: email })
 
-    if(user === null){
+    if (user === null) {
         res.status(401).json({ error: 'These credentials do not match our records.' });
         return;
     }
 
     if (!bcrypt.compareSync(password, user.password)) {
-        res.status(401).send({error: "Wrong password!!"});
+        res.status(401).send({ error: "Wrong password!!" });
         return;
     }
 
@@ -75,6 +86,12 @@ async function login(req, res) {
     return;
 }
 
+/**
+ * Handle password forgot request.
+ * Validates email, generates a temporary reset token, and saves it to the user record.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function forgot(req, res) {
 
     const rules = {
@@ -98,7 +115,7 @@ async function forgot(req, res) {
 
     today.setHours(today.getHours() + 1)
 
-    if(user === null){
+    if (user === null) {
         res.status(401).json({ error: "We can't find a user with that e-mail address." });
         return;
     }
@@ -111,6 +128,12 @@ async function forgot(req, res) {
     return;
 }
 
+/**
+ * Handle password reset request using a valid token.
+ * Validates new password and token, then updates the user's password.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function reset(req, res) {
 
     const rules = {
@@ -152,12 +175,12 @@ async function reset(req, res) {
     let user = await User.findOne({ email: email })
     let hashedPassword = bcrypt.hashSync(password, 10)
 
-    if(user === null){
+    if (user === null) {
         res.status(400).json({ error: "We can't find a user with that e-mail address." });
         return;
     }
 
-    if(user.forgot_password_token != token){
+    if (user.forgot_password_token != token) {
         res.status(400).json({ error: "We can't find a user with that token is invalid" });
         return;
     }

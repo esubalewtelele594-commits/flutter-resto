@@ -17,6 +17,12 @@ const Menu = require('../models/menu.model')
 const validate = require('validate.js');
 
 
+/**
+ * Retrieve a list of pending orders (status 0).
+ * Sorted by rating in descending order.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function pending(req, res) {
     let datas = await Order.find({ status: 0 }).sort({ rating: -1 });
     res.status(200).send(datas);
@@ -24,6 +30,12 @@ async function pending(req, res) {
 }
 
 
+/**
+ * Retrieve available tables and active menus for order placement.
+ * Used to populate the order creation interface.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function items(req, res) {
     let tables = await Table.find({ status: 1 })
     let menus = await Menu.find({ status: 1 }).sort({ rating: -1 });
@@ -31,6 +43,13 @@ async function items(req, res) {
     return;
 }
 
+/**
+ * Save an order (create or update).
+ * Handles validation, authentication, cart item management, menu rating increments,
+ * and table status updates for Dine In orders.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function save(req, res) {
 
     const rules = {
@@ -138,6 +157,11 @@ async function save(req, res) {
 
 
 
+/**
+ * Retrieve detailed information for an order including cart, tables, and extra menus.
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
 async function detail(req, res) {
 
     let id = req.params.id;
@@ -163,6 +187,11 @@ async function detail(req, res) {
     return;
 }
 
+/**
+ * Retrieve an active order and its items for a specific table.
+ * @param {Object} req - Express request object (must contain table_number as id param).
+ * @param {Object} res - Express response object.
+ */
 async function dineIn(req, res) {
 
     let id = req.params.id;
@@ -178,9 +207,9 @@ async function dineIn(req, res) {
     let obj = []
 
     carts.map((c) => {
-        let menu = menus.filter((m)=> m.name === c.menu_name)
-        if(menu.length > 0){
-            let mn =  menu[0]
+        let menu = menus.filter((m) => m.name === c.menu_name)
+        if (menu.length > 0) {
+            let mn = menu[0]
             let objNew = {
                 image: mn.image,
                 name: mn.name,
